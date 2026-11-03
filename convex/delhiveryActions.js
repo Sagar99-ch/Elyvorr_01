@@ -3,7 +3,6 @@
 import { action } from "./_generated/server";
 import { internal } from "./_generated/api";
 import { v } from "convex/values";
-import { requireAdmin } from "./lib/requireAdmin";
 import { randomUUID } from "node:crypto";
 
 /**
@@ -307,7 +306,9 @@ export const testConnection = action({
   handler: async (ctx, args) => {
     const sessionToken = validateSessionToken(args.sessionToken);
 
-    await requireAdmin(ctx, sessionToken);
+    await ctx.runMutation(internal.delhivery.verifyAdminSession, {
+      sessionToken,
+    });
 
     const response = await request(
       "/c/api/pin-codes/json/?filter_codes=456010"
@@ -378,7 +379,9 @@ export const createShipment = action({
   handler: async (ctx, args) => {
     const sessionToken = validateSessionToken(args.sessionToken);
 
-    await requireAdmin(ctx, sessionToken);
+    await ctx.runMutation(internal.delhivery.verifyAdminSession, {
+      sessionToken,
+    });
 
     /**
      * -------------------------------------------------------
@@ -855,7 +858,9 @@ export const trackShipment = action({
   handler: async (ctx, args) => {
     const sessionToken = validateSessionToken(args.sessionToken);
 
-    await requireAdmin(ctx, sessionToken);
+    await ctx.runMutation(internal.delhivery.verifyAdminSession, {
+      sessionToken,
+    });
 
     /**
      * -------------------------------------------------------
@@ -993,7 +998,9 @@ export const generateLabel = action({
   handler: async (ctx, args) => {
     const sessionToken = validateSessionToken(args.sessionToken);
 
-    await requireAdmin(ctx, sessionToken);
+    await ctx.runMutation(internal.delhivery.verifyAdminSession, {
+      sessionToken,
+    });
 
     /**
      * -------------------------------------------------------
@@ -1072,7 +1079,9 @@ export const createPickupRequest = action({
   handler: async (ctx, args) => {
     const sessionToken = validateSessionToken(args.sessionToken);
 
-    await requireAdmin(ctx, sessionToken);
+    await ctx.runMutation(internal.delhivery.verifyAdminSession, {
+      sessionToken,
+    });
 
     /**
      * -------------------------------------------------------

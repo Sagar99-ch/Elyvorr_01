@@ -20,6 +20,13 @@ import { useAction, useMutation, useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import { useAdminSessionToken } from "../../hooks/useAdminSessionToken";
 
+function getDelhiveryTrackingUrl(order) {
+  if (!order?.delhiveryWaybill) return null;
+  return `https://www.delhivery.com/track-v2/package/${encodeURIComponent(
+    order.delhiveryWaybill
+  )}`;
+}
+
 function AdminOrdersPage() {
   // =====================================================
   // CONVEX
@@ -1140,15 +1147,15 @@ function DateOrderGroup({
                       </div>
                     )}
 
-                    {order.trackingUrl && (
+                    {getDelhiveryTrackingUrl(order) && (
                       <a
-                        href={order.trackingUrl}
+                        href={getDelhiveryTrackingUrl(order)}
                         target="_blank"
                         rel="noreferrer"
                         className="inline-flex h-8 items-center gap-2 rounded-lg border border-[#E5DED3] px-3 text-[9px] font-semibold uppercase tracking-[1px] text-[#666] transition hover:border-[#C9A96E] hover:text-[#C9A96E]"
                       >
                         <ExternalLink size={13} />
-                        API Tracking
+                        Track
                       </a>
                     )}
                   </div>
@@ -1383,15 +1390,15 @@ function OrderDetailsModal({
                 />
               </div>
 
-              {order.trackingUrl && (
+              {getDelhiveryTrackingUrl(order) && (
                 <a
-                  href={order.trackingUrl}
+                  href={getDelhiveryTrackingUrl(order)}
                   target="_blank"
                   rel="noreferrer"
                   className="mt-5 inline-flex items-center gap-2 rounded-xl border border-[#C9A96E] px-4 py-2.5 text-[10px] font-semibold uppercase tracking-[1px] text-[#A47A36] transition hover:bg-[#C9A96E] hover:text-white"
                 >
                   <ExternalLink size={14} />
-                  Open Tracking API
+                  Track on Delhivery
                 </a>
               )}
             </div>

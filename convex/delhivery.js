@@ -1,6 +1,7 @@
 import { internalQuery, internalMutation } from "./_generated/server";
 
 import { v } from "convex/values";
+import { requireAdmin } from "./lib/requireAdmin";
 
 /**
  * =========================================================
@@ -824,5 +825,26 @@ export const saveDelhiveryPickup = internalMutation({
 
       pickupId: pickupId || order.delhiveryPickupId || null,
     };
+  },
+});
+
+/**
+ * =========================================================
+ * VERIFY ADMIN SESSION
+ *
+ * Actions have no ctx.db, so admin verification for
+ * delhiveryActions.js runs here (mutation, because
+ * requireAdmin may delete expired sessions).
+ * =========================================================
+ */
+
+export const verifyAdminSession = internalMutation({
+  args: {
+    sessionToken: v.string(),
+  },
+
+  handler: async (ctx, args) => {
+    await requireAdmin(ctx, args.sessionToken);
+    return null;
   },
 });
