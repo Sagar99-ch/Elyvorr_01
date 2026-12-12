@@ -162,7 +162,8 @@ function AdminOrdersPage() {
         !searchText ||
         order.orderNumber?.toLowerCase().includes(searchText) ||
         order.customerName?.toLowerCase().includes(searchText) ||
-        order.mobile?.toLowerCase().includes(searchText);
+        order.mobile?.toLowerCase().includes(searchText) ||
+        order.couponCode?.toLowerCase().includes(searchText);
 
       // ================= PAYMENT =================
 
@@ -984,6 +985,12 @@ function DateOrderGroup({
 
                 <td className="px-5 py-4">
                   <p className="text-sm font-semibold">{order.orderNumber}</p>
+                  {order.couponCode && (
+                    <p className="mt-1 text-xs text-[#A47A36]">
+                      {order.couponCode} · −₹
+                      {Number(order.couponDiscount || 0).toFixed(2)}
+                    </p>
+                  )}
 
                   <p className="mt-1 text-[10px] text-[#999]">
                     {order.items?.length || 0}{" "}
@@ -1462,11 +1469,24 @@ function OrderDetailsModal({
               </div>
 
               <div className="flex justify-between">
-                <span className="text-[#888]">Discount</span>
+                <span className="text-[#888]">Product savings (included)</span>
 
                 <span>- ₹{(order.discount || 0).toLocaleString("en-IN")}</span>
               </div>
 
+              {order.couponCode && (
+                <div className="rounded-xl border border-[#E7E1D7] bg-[#F6F0E5] p-3">
+                  <p className="text-xs font-semibold text-[#A47A36]">
+                    Coupon: {order.couponCode}
+                  </p>
+                  <div className="mt-2 flex justify-between gap-3">
+                    <span>Coupon discount</span>
+                    <span className="text-[#2F8F46]">
+                      −₹{Number(order.couponDiscount || 0).toFixed(2)}
+                    </span>
+                  </div>
+                </div>
+              )}
               <div className="flex justify-between">
                 <span className="text-[#888]">Shipping</span>
 

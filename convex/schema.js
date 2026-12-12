@@ -1,8 +1,37 @@
 import { defineSchema, defineTable } from "convex/server";
-
 import { v } from "convex/values";
 
 export default defineSchema({
+  // =====================================================
+  // COUPONS & SALE MANAGEMENT
+  // =====================================================
+
+  coupons: defineTable({
+    code: v.string(),
+    title: v.string(),
+    description: v.string(),
+
+    type: v.union(v.literal("percentage"), v.literal("fixed")),
+
+    value: v.number(),
+    minimum: v.number(),
+
+    startsAt: v.number(),
+    endsAt: v.number(),
+
+    active: v.boolean(),
+    showOnHome: v.boolean(),
+
+    // Advanced coupon settings
+    maxUses: v.optional(v.number()),
+    maxDiscount: v.optional(v.number()),
+
+    productIds: v.optional(v.array(v.id("products"))),
+
+    firstOrderOnly: v.optional(v.boolean()),
+    oncePerCustomer: v.optional(v.boolean()),
+  }).index("by_code", ["code"]),
+
   // =====================================================
   // PRODUCTS
   // =====================================================
@@ -17,7 +46,6 @@ export default defineSchema({
     oldPrice: v.optional(v.number()),
 
     // Product discount percentage
-    // Example: 10 = 10% OFF
     discount: v.optional(v.number()),
 
     reviews: v.number(),
@@ -98,6 +126,11 @@ export default defineSchema({
   // =====================================================
 
   orders: defineTable({
+    // Coupon details
+    couponCode: v.optional(v.string()),
+
+    couponDiscount: v.optional(v.number()),
+
     sessionId: v.string(),
 
     orderNumber: v.string(),
@@ -195,7 +228,8 @@ export default defineSchema({
     // OLD SHIPROCKET FIELDS
     // ===================================================
 
-    // Kept temporarily for existing data compatibility.
+    // Kept for existing data compatibility.
+
     shiprocketOrderId: v.optional(v.string()),
 
     shiprocketShipmentId: v.optional(v.string()),
@@ -233,12 +267,8 @@ export default defineSchema({
     // ===================================================
     // DELHIVERY SHIPMENT LOCK
     // ===================================================
-    //
-    // Used to prevent two admin requests from creating
-    // the same Delhivery shipment simultaneously.
-    //
-    // Lock is temporary and can be reclaimed if stale.
-    //
+
+    // Prevents duplicate shipment creation.
 
     delhiveryShipmentLockAt: v.optional(v.number()),
 
@@ -247,9 +277,8 @@ export default defineSchema({
     // ===================================================
     // DELHIVERY PICKUP LOCK
     // ===================================================
-    //
-    // Used to prevent duplicate pickup requests.
-    //
+
+    // Prevents duplicate pickup requests.
 
     delhiveryPickupLockAt: v.optional(v.number()),
 
@@ -357,9 +386,7 @@ export default defineSchema({
   adminOtps: defineTable({
     email: v.string(),
 
-    // IMPORTANT:
-    // This should contain a HASH of the OTP,
-    // not the plaintext OTP.
+    // Contains the hash of the OTP.
     otp: v.string(),
 
     expiresAt: v.number(),

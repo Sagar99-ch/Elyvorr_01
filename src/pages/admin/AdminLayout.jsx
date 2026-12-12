@@ -10,6 +10,7 @@ import {
   Menu,
   Package,
   Settings,
+  TicketPercent,
   ShoppingBag,
   X,
 } from "lucide-react";
@@ -30,6 +31,7 @@ const navItems = [
   { name: "Products", path: "/admin/products", icon: Package },
   { name: "Inventory", path: "/admin/inventory", icon: BarChart3 },
   { name: "Inquiries", path: "/admin/inquiries", icon: ShoppingBag },
+  { name: "Offers & Coupons", path: "/admin/coupons", icon: TicketPercent },
 ];
 
 // =====================================================

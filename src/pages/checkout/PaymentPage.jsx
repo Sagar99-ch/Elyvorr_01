@@ -31,6 +31,13 @@ function PaymentPage() {
 
   const [sessionId] = useState(() => getSessionId());
 
+  const [couponInput, setCouponInput] = useState("");
+  const [appliedCode, setAppliedCode] = useState("");
+  const couponPreview = useQuery(
+    api.coupons.preview,
+    appliedCode ? { sessionId, code: appliedCode } : "skip"
+  );
+  const couponDiscount = couponPreview?.valid ? couponPreview.discount : 0;
   const [paymentLoading, setPaymentLoading] = useState(false);
   const [paymentError, setPaymentError] = useState("");
   const [trackingOrderId, setTrackingOrderId] = useState(null);
@@ -164,7 +171,10 @@ function PaymentPage() {
   // GST REMOVED
   // =====================================================
 
-  const grandTotal = Math.max(0, subtotal + shipping);
+  const grandTotal = Math.max(
+    0,
+    Math.round((subtotal + shipping - couponDiscount) * 100) / 100
+  );
 
   // =====================================================
   // ITEM COUNT
@@ -250,6 +260,12 @@ function PaymentPage() {
       return;
     }
 
+    if (appliedCode && !couponPreview?.valid) {
+      setPaymentError(
+        "Please apply a valid coupon or remove it before paying."
+      );
+      return;
+    }
     setPaymentError("");
     setPaymentLoading(true);
 
@@ -296,6 +312,8 @@ function PaymentPage() {
 
       const pendingOrder = await createPendingOrder({
         sessionId,
+        couponCode: appliedCode || undefined,
+        expectedTotal: grandTotal,
       });
 
       // Invalid/unavailable products were removed from the bag.
@@ -1041,6 +1059,52 @@ function PaymentPage() {
               ))}
             </div>
 
+            <div className="mb-6 rounded-xl border border-[#E8E2D8] bg-[#FAF8F4] p-4">
+              <label
+                htmlFor="coupon"
+                className="text-xs font-semibold uppercase tracking-wider text-[#777]"
+              >
+                Apply Coupon
+              </label>
+              <div className="mt-2 flex gap-2">
+                <input
+                  id="coupon"
+                  value={couponInput}
+                  disabled={paymentLoading}
+                  onChange={(e) => {
+                    setCouponInput(e.target.value.toUpperCase());
+                    setAppliedCode("");
+                  }}
+                  placeholder="Enter coupon code"
+                  className="min-w-0 flex-1 rounded-lg border border-[#E8E2D8] bg-white px-3 py-2 text-sm"
+                />
+                <button
+                  type="button"
+                  disabled={paymentLoading || !couponInput.trim()}
+                  onClick={() => {
+                    if (appliedCode) {
+                      setAppliedCode("");
+                      setCouponInput("");
+                    } else setAppliedCode(couponInput.trim());
+                  }}
+                  className="rounded-lg bg-[#181818] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"
+                >
+                  {appliedCode ? "Remove" : "Apply"}
+                </button>
+              </div>
+              {appliedCode && (
+                <p
+                  role="status"
+                  className={`mt-2 text-xs ${couponPreview?.valid ? "text-[#2F8F46]" : "text-[#777]"}`}
+                >
+                  {couponPreview === undefined
+                    ? "Checking coupon..."
+                    : couponPreview.valid
+                      ? `Coupon applied! You saved ₹${couponDiscount.toFixed(2)}`
+                      : couponPreview.message}
+                </p>
+              )}
+            </div>
             <div className="border-t border-[#E8E2D8] pt-6">
               <div className="space-y-4 text-sm">
                 <div className="flex justify-between">
@@ -1058,6 +1122,12 @@ function PaymentPage() {
                 </div>
               </div>
 
+              {couponPreview?.valid && (
+                <div className="mt-4 flex justify-between text-sm text-[#2F8F46]">
+                  <span>Coupon ({appliedCode})</span>
+                  <span>−₹{couponDiscount.toFixed(2)}</span>
+                </div>
+              )}
               <div className="my-6 border-t border-[#E8E2D8]" />
 
               <div>

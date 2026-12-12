@@ -30,6 +30,7 @@ import AdminProductsPage from "../pages/admin/AdminProductsPage";
 import AdminInventoryPage from "../pages/admin/AdminInventoryPage";
 import AdminOrdersPage from "../pages/admin/AdminOrdersPage";
 import AdminEnquiriesPage from "../pages/admin/AdminEnquiriesPage";
+import AdminCouponsPage from "../pages/admin/AdminCouponsPage";
 import AdminSettingsPage from "../pages/admin/AdminSettingsPage";
 
 const AppRoutes = () => {
@@ -84,6 +85,7 @@ const AppRoutes = () => {
 
         <Route path="inquiries" element={<AdminEnquiriesPage />} />
 
+        <Route path="coupons" element={<AdminCouponsPage />} />
         <Route path="settings" element={<AdminSettingsPage />} />
       </Route>
     </Routes>

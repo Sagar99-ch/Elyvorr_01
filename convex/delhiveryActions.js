@@ -101,9 +101,19 @@ async function parseResponse(response) {
   }
 
   if (!response.ok) {
-    throw new Error(
-      `Delhivery API error (${response.status}): ${JSON.stringify(data)}`
+    const walletMessage =
+      typeof data?.prepaid === "string" && /wallet balance/i.test(data.prepaid)
+        ? `Delhivery wallet balance is too low. ${data.prepaid} Please recharge the wallet and try again.`
+        : null;
+
+    const apiError = new Error(
+      walletMessage ||
+        `Delhivery API error (${response.status}): ${JSON.stringify(data)}`
     );
+
+    apiError.delhiveryStatus = response.status;
+
+    throw apiError;
   }
 
   return data;
@@ -1349,7 +1359,12 @@ export const createPickupRequest = action({
        * may be ambiguous.
        */
 
-      if (!externalRequestStarted) {
+      const definitiveRejection =
+        typeof error?.delhiveryStatus === "number" &&
+        error.delhiveryStatus >= 400 &&
+        error.delhiveryStatus < 500;
+
+      if (!externalRequestStarted || definitiveRejection) {
         try {
           await ctx.runMutation(internal.delhivery.releasePickupLock, {
             orderId: args.orderId,
